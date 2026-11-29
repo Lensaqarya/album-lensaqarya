@@ -1,0 +1,14 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="800" height="600" viewBox="0 0 800 600" role="img" aria-label="Studio cetak album foto">
+  <rect width="800" height="600" fill="#FFF7E0"/>
+  <rect x="80" y="90" width="640" height="420" rx="16" fill="#ffffff"/>
+  <rect x="110" y="120" width="280" height="360" rx="10" fill="#1E3A8A"/>
+  <rect x="130" y="140" width="240" height="150" rx="8" fill="#FDF6E3"/>
+  <circle cx="250" cy="215" r="40" fill="#F472B6"/>
+  <text x="250" y="340" text-anchor="middle" font-family="Georgia, serif" font-size="28" font-weight="bold" fill="#ffffff">Album LensaQarya</text>
+  <text x="250" y="380" text-anchor="middle" font-family="Arial, sans-serif" font-size="16" fill="#FFC531">Palembang</text>
+  <circle cx="480" cy="180" r="46" fill="#FFF3C4"/><text x="480" y="195" text-anchor="middle" font-size="36">🖨</text>
+  <circle cx="620" cy="180" r="46" fill="#FFE8F0"/><text x="620" y="195" text-anchor="middle" font-size="36">📖</text>
+  <circle cx="480" y="320" r="46" fill="#E0F2FE"/><text x="480" y="335" text-anchor="middle" font-size="36">🎨</text>
+  <circle cx="620" cy="320" r="46" fill="#DCFCE7"/><text x="620" y="335" text-anchor="middle" font-size="36">📦</text>
+  <text x="550" y="450" text-anchor="middle" font-family="Arial, sans-serif" font-size="18" fill="#374151">Desain • Cetak • Kirim</text>
+</svg>
