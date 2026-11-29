@@ -1,0 +1,85 @@
+/* ============================================================
+   Album LensaQarya — responsive.css
+   Breakpoint: 1024px (laptop/tablet), 768px (tablet),
+   560px (smartphone besar), 390px & 360px (smartphone kecil)
+   ============================================================ */
+
+@media (max-width: 1024px) {
+  .nav { gap: 16px; }
+  .nav__link { padding: 10px 9px; font-size: 0.93rem; }
+  .hero__inner { gap: 32px; }
+  .product-grid { grid-template-columns: repeat(2, 1fr); }
+  .product-carousel__track .product-card { flex-basis: calc((100% - 24px) / 2); }
+  .features__grid { grid-template-columns: repeat(2, 1fr); }
+  .steps__grid { grid-template-columns: repeat(3, 1fr); }
+  .footer__grid { grid-template-columns: 1fr 1fr; }
+  .stats__grid { grid-template-columns: repeat(2, 1fr); gap: 32px 16px; }
+}
+
+@media (max-width: 860px) {
+  .section { padding: 64px 0; }
+  .topbar__links { display: none; }
+  .topbar__inner { justify-content: center; text-align: center; }
+
+  /* Navigasi mobile */
+  .hamburger { display: flex; }
+  .nav {
+    position: fixed; top: var(--header-h); right: 0; left: 0;
+    background: #fff; border-bottom: 1px solid var(--color-border);
+    flex-direction: column; align-items: stretch; gap: 0; padding: 8px 24px 20px;
+    transform: translateY(-130%); transition: transform 0.3s ease;
+    box-shadow: var(--shadow-lg); max-height: calc(100vh - var(--header-h)); overflow-y: auto;
+  }
+  .nav.is-open { transform: translateY(0); }
+  .nav__list { flex-direction: column; align-items: stretch; }
+  .nav__item { border-bottom: 1px solid #f3f4f6; }
+  .nav__link { width: 100%; justify-content: space-between; padding: 14px 6px; font-size: 1.05rem; }
+  .nav__link.is-active::after { display: none; }
+  .nav__dropdown { position: static; box-shadow: none; border: 0; padding: 0 0 8px 14px; }
+  .nav__cta { margin-top: 16px; width: 100%; }
+
+  .hero__inner { grid-template-columns: 1fr; gap: 28px; }
+  .hero__slide { padding: 44px 0 28px; }
+  .hero__media { order: -1; }
+  .hero__media img { max-height: 320px; object-fit: cover; }
+  .about__inner { grid-template-columns: 1fr; gap: 36px; }
+  .about__stamp { left: 12px; }
+  .order__inner { grid-template-columns: 1fr; gap: 36px; }
+  .steps__info { grid-template-columns: 1fr; }
+  .testi-card { padding: 28px 24px; }
+  .testi-card blockquote { font-size: 1.08rem; }
+}
+
+@media (max-width: 640px) {
+  .container { padding: 0 18px; }
+  .section { padding: 56px 0; }
+  .product-grid { grid-template-columns: 1fr; }
+  .product-carousel__track .product-card { flex-basis: 100%; }
+  .features__grid { grid-template-columns: 1fr; }
+  .steps__grid { grid-template-columns: 1fr 1fr; }
+  .form__row { grid-template-columns: 1fr; }
+  .order-form { padding: 24px 18px; }
+  .hero__actions .btn { flex: 1 1 100%; }
+  .hero__points { gap: 10px 16px; font-size: 0.88rem; }
+  .footer__grid { grid-template-columns: 1fr; gap: 28px; padding: 48px 0 28px; }
+  .wa-float__text { display: none; }
+  .wa-float { padding: 14px 16px; }
+  .stat__number, .stat__suffix { font-size: 2rem; }
+}
+
+@media (max-width: 420px) {
+  .steps__grid { grid-template-columns: 1fr; }
+  .hero__actions { flex-direction: column; }
+  .brand__name { font-size: 1.25rem; }
+  .topbar { font-size: 0.78rem; }
+  .catalog__filters { gap: 8px; }
+  .filter-btn { padding: 9px 15px; font-size: 0.88rem; }
+  .product-card__actions { flex-direction: column; }
+  .testi-card__stars { margin-left: 0; }
+}
+
+@media (max-width: 360px) {
+  .container { padding: 0 14px; }
+  h1 { font-size: 1.75rem; }
+  .btn--lg { padding: 13px 22px; font-size: 0.98rem; }
+}

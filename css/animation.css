@@ -1,0 +1,36 @@
+/* ============================================================
+   Album LensaQarya — animation.css (animasi ringan)
+   ============================================================ */
+
+/* Fade-up saat elemen masuk viewport (dikendalikan interactions.js) */
+.reveal { opacity: 0; transform: translateY(24px); transition: opacity 0.6s ease, transform 0.6s ease; }
+.reveal.is-visible { opacity: 1; transform: translateY(0); }
+
+/* Transisi slide hero */
+.hero__slide.is-active .hero__content { animation: heroIn 0.6s ease both; }
+.hero__slide.is-active .hero__media { animation: heroIn 0.6s ease 0.12s both; }
+@keyframes heroIn {
+  from { opacity: 0; transform: translateY(18px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+
+/* Tombol WhatsApp mengambang: denyut halus */
+.wa-float { animation: waPulse 2.6s ease-in-out infinite; }
+@keyframes waPulse {
+  0%, 100% { box-shadow: 0 10px 30px rgba(37, 211, 102, 0.35); }
+  50% { box-shadow: 0 10px 34px rgba(37, 211, 102, 0.6); }
+}
+
+/* Kartu produk: gambar membesar halus saat hover */
+.product-card__media img { transition: transform 0.4s ease; }
+.product-card:hover .product-card__media img { transform: scale(1.05); }
+
+/* Hormati preferensi pengurangan gerak */
+@media (prefers-reduced-motion: reduce) {
+  html { scroll-behavior: auto; }
+  .reveal { opacity: 1; transform: none; transition: none; }
+  .hero__slide.is-active .hero__content,
+  .hero__slide.is-active .hero__media,
+  .wa-float { animation: none; }
+  .product-card__media img { transition: none; }
+}
