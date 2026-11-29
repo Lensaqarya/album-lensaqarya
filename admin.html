@@ -1,0 +1,233 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Admin — Album LensaQarya</title>
+  <meta name="description" content="Dashboard admin Album LensaQarya: kelola produk, harga, pesanan, laporan, dan konten website.">
+  <meta name="robots" content="noindex, nofollow">
+  <link rel="icon" type="image/x-icon" href="assets/icons/favicon.ico">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@500;600;700;800&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="css/admin.css">
+</head>
+<body>
+  <!-- ============ LOGIN ============ -->
+  <div class="login-wrap" id="loginView">
+    <form class="login-card" id="loginForm" novalidate>
+      <img class="login-card__logo" src="assets/images/logo-lensaqarya-header.png" alt="Album LensaQarya" width="120" height="69">
+      <h1>Admin Album LensaQarya</h1>
+      <p class="login-card__sub">Masuk untuk mengelola produk, harga, pesanan, dan konten website.</p>
+      <div class="demo-warning">
+        <strong>⚠️ Login demo (penyimpanan lokal).</strong>
+        Halaman ini memakai autentikasi sederhana di browser saja, bukan
+        autentikasi server yang aman. Jangan dipakai untuk data sensitif.
+        Perubahan hanya tersimpan di browser ini. Lihat README untuk
+        rencana upgrade ke backend.
+      </div>
+      <label class="field">
+        <span>Username</span>
+        <input type="text" id="loginUser" autocomplete="username" placeholder="admin" required>
+      </label>
+      <label class="field">
+        <span>Password</span>
+        <input type="password" id="loginPass" autocomplete="current-password" placeholder="••••••••••" required>
+      </label>
+      <p class="login-error" id="loginError" hidden>Username atau password salah. Coba lagi.</p>
+      <button type="submit" class="btn btn--primary btn--block">Masuk Dashboard</button>
+      <p class="login-hint">Kredensial demo bawaan — <strong>admin</strong> / <strong>lensaqarya123</strong>.
+        Ubah segera di menu Pengaturan Admin setelah masuk.</p>
+      <p class="login-back"><a href="index.html">← Kembali ke website</a></p>
+    </form>
+  </div>
+
+  <!-- ============ APLIKASI ADMIN ============ -->
+  <div class="admin" id="adminApp" hidden>
+    <button class="sidebar-toggle" id="sidebarToggle" type="button" aria-label="Buka menu admin" aria-expanded="false">☰ Menu</button>
+
+    <aside class="sidebar" id="sidebar">
+      <div class="sidebar__brand">
+        <img src="assets/images/logo-lensaqarya-header.png" alt="Album LensaQarya" width="84" height="48">
+        <div>
+          <strong>Album LensaQarya</strong>
+          <span>Admin Dashboard</span>
+        </div>
+      </div>
+      <nav class="sidebar__nav" aria-label="Menu admin">
+        <button type="button" class="sidebar__link is-active" data-section="dashboard">📊 Dashboard</button>
+        <button type="button" class="sidebar__link" data-section="produk">💰 Produk &amp; Harga</button>
+        <button type="button" class="sidebar__link" data-section="katalog">🖼️ Katalog Album</button>
+        <button type="button" class="sidebar__link" data-section="pesanan">🧾 Pesanan</button>
+        <button type="button" class="sidebar__link" data-section="laporan">📈 Laporan</button>
+        <button type="button" class="sidebar__link" data-section="wa">💬 Pengaturan WhatsApp</button>
+        <button type="button" class="sidebar__link" data-section="konten">✏️ Konten Website</button>
+        <button type="button" class="sidebar__link" data-section="pengaturan">⚙️ Pengaturan Admin</button>
+      </nav>
+      <div class="sidebar__foot">
+        <p>Masuk sebagai <strong id="adminUserLabel">admin</strong></p>
+        <button type="button" class="btn btn--outline btn--block" id="logoutBtn">Keluar (Logout)</button>
+        <a class="sidebar__site" href="index.html" target="_blank" rel="noopener">Lihat Website ↗</a>
+      </div>
+    </aside>
+
+    <main class="content">
+      <div class="demo-banner" role="alert">
+        <strong>⚠️ Mode demo — penyimpanan lokal (localStorage).</strong>
+        Ini bukan backend/database server. Perubahan hanya tersimpan di browser
+        dan perangkat ini, tidak sinkron ke pengunjung lain, dan hilang bila
+        localStorage dihapus. Pesanan dari WhatsApp <u>tidak otomatis masuk</u> —
+        catat manual di menu Pesanan. Untuk produksi, gunakan backend
+        (rencana lengkap di README.md).
+      </div>
+
+      <!-- DASHBOARD -->
+      <section class="panel" id="section-dashboard">
+        <h1>Dashboard</h1>
+        <p class="panel__sub">Ringkasan operasional Album LensaQarya dari pesanan yang dicatat manual.</p>
+        <div class="stat-cards" id="dashStats"></div>
+        <div class="grid-2">
+          <div class="card">
+            <h2>Pesanan Terbaru</h2>
+            <div id="dashRecent"></div>
+          </div>
+          <div class="card">
+            <h2>Produk Aktif</h2>
+            <div id="dashProducts"></div>
+          </div>
+        </div>
+      </section>
+
+      <!-- PRODUK & HARGA -->
+      <section class="panel" id="section-produk" hidden>
+        <h1>Produk &amp; Harga</h1>
+        <p class="panel__sub">Perubahan harga di sini langsung tampil di website pelanggan (browser yang sama). Harga promo yang diisi dan lebih kecil dari harga normal akan tampil sebagai harga berlaku.</p>
+        <div class="card">
+          <h2 id="productFormTitle">Tambah Produk Baru</h2>
+          <form id="productForm" class="form-grid" novalidate></form>
+        </div>
+        <div class="card">
+          <h2>Daftar Produk</h2>
+          <div class="table-wrap">
+            <table class="table" id="productTable">
+              <thead><tr><th>Produk</th><th>Kategori</th><th>Harga</th><th>Promo</th><th>Status</th><th>Urutan</th><th>Aksi</th></tr></thead>
+              <tbody></tbody>
+            </table>
+          </div>
+        </div>
+      </section>
+
+      <!-- KATALOG -->
+      <section class="panel" id="section-katalog" hidden>
+        <h1>Katalog Album</h1>
+        <p class="panel__sub">Atur foto sampul, galeri, deskripsi, kategori, urutan tampil, dan visibilitas produk. Foto diunggah sebagai data URL dan tersimpan di localStorage — gunakan file di bawah 800 KB agar tidak memenuhi kuota penyimpanan browser.</p>
+        <div id="catalogList" class="catalog-list"></div>
+      </section>
+
+      <!-- PESANAN -->
+      <section class="panel" id="section-pesanan" hidden>
+        <h1>Pesanan</h1>
+        <p class="panel__sub">Pemesanan website diarahkan ke WhatsApp dan <strong>tidak otomatis tersimpan</strong> di sini. Catat pesanan yang masuk lewat WhatsApp secara manual pada form di bawah, lalu ubah statusnya mengikuti proses pengerjaan.</p>
+        <div class="stat-cards" id="orderStats"></div>
+        <div class="card">
+          <h2>Catat Pesanan Baru</h2>
+          <form id="orderForm" class="form-grid" novalidate></form>
+        </div>
+        <div class="card">
+          <h2>Riwayat Pesanan</h2>
+          <div class="table-wrap">
+            <table class="table" id="orderTable">
+              <thead><tr><th>Tanggal</th><th>Pelanggan</th><th>Produk</th><th>Jml</th><th>Total</th><th>Status</th><th>Aksi</th></tr></thead>
+              <tbody></tbody>
+            </table>
+          </div>
+          <p class="empty" id="orderEmpty" hidden>Belum ada pesanan yang dicatat. Pesanan yang masuk lewat WhatsApp dicatat manual di sini.</p>
+        </div>
+      </section>
+
+      <!-- LAPORAN -->
+      <section class="panel" id="section-laporan" hidden>
+        <h1>Laporan Penjualan</h1>
+        <p class="panel__sub">Laporan dihitung dari pesanan yang dicatat manual di menu Pesanan. Bila belum ada pesanan pada periode yang dipilih, laporan menampilkan nol — bukan angka karangan.</p>
+        <div class="card report-filter">
+          <label class="field"><span>Periode</span>
+            <select id="reportPeriod">
+              <option value="all">Semua waktu</option>
+              <option value="today">Hari ini</option>
+              <option value="month" selected>Bulan ini</option>
+              <option value="custom">Bulan tertentu…</option>
+            </select>
+          </label>
+          <label class="field" id="reportMonthWrap" hidden><span>Pilih bulan</span>
+            <input type="month" id="reportMonth">
+          </label>
+          <button type="button" class="btn btn--primary" id="exportCsvBtn">⬇ Ekspor CSV</button>
+          <button type="button" class="btn btn--outline" id="exportJsonBtn">⬇ Ekspor JSON</button>
+        </div>
+        <div class="stat-cards" id="reportStats"></div>
+        <div class="grid-2">
+          <div class="card">
+            <h2>Produk Paling Banyak Dipesan</h2>
+            <div id="reportTop"></div>
+          </div>
+          <div class="card">
+            <h2>Rincian per Hari</h2>
+            <div id="reportDaily"></div>
+          </div>
+        </div>
+      </section>
+
+      <!-- WHATSAPP -->
+      <section class="panel" id="section-wa" hidden>
+        <h1>Pengaturan WhatsApp &amp; Pemesanan</h1>
+        <p class="panel__sub">Pengaturan ini dipakai langsung oleh formulir pemesanan di website: nomor tujuan, isi pesan WhatsApp, info pembayaran, DP, estimasi, ongkir, dan syarat &amp; ketentuan.</p>
+        <div class="card">
+          <form id="waForm" class="form-grid" novalidate></form>
+        </div>
+      </section>
+
+      <!-- KONTEN -->
+      <section class="panel" id="section-konten" hidden>
+        <h1>Konten Website</h1>
+        <p class="panel__sub">Ubah identitas, banner, teks, testimoni, dan FAQ. Perubahan langsung tampil di website pelanggan (browser yang sama). Kosongkan kolom gambar untuk kembali ke gambar bawaan.</p>
+        <div class="card">
+          <form id="contentForm" class="form-grid" novalidate></form>
+        </div>
+      </section>
+
+      <!-- PENGATURAN ADMIN -->
+      <section class="panel" id="section-pengaturan" hidden>
+        <h1>Pengaturan Admin</h1>
+        <p class="panel__sub">Kelola akun admin dan cadangan data. Ingat: ini penyimpanan lokal demo — password tersimpan di localStorage browser dan bukan keamanan server.</p>
+        <div class="grid-2">
+          <div class="card">
+            <h2>Ubah Username &amp; Password</h2>
+            <form id="adminForm" class="form-grid" novalidate></form>
+          </div>
+          <div class="card">
+            <h2>Cadangan Data (Backup)</h2>
+            <p>Unduh seluruh data (produk, pengaturan, konten, pesanan) sebagai file JSON, atau pulihkan dari file cadangan.</p>
+            <p>Ukuran data tersimpan saat ini: <strong id="storageSize">—</strong></p>
+            <div class="btn-row">
+              <button type="button" class="btn btn--primary" id="backupBtn">⬇ Unduh Backup (JSON)</button>
+              <button type="button" class="btn btn--outline" id="dbBackupBtn">⬇ Backup Database (.db)</button>
+              <label class="btn btn--outline" for="importFile">⬆ Pulihkan dari Backup</label>
+              <input type="file" id="importFile" accept="application/json" hidden>
+            </div>
+            <hr>
+            <h2>Reset ke Data Bawaan</h2>
+            <p>Menghapus semua perubahan admin dan mengembalikan produk, harga, konten, dan pesanan ke kondisi awal.</p>
+            <button type="button" class="btn btn--danger" id="resetBtn">Reset Semua Data</button>
+          </div>
+        </div>
+      </section>
+    </main>
+  </div>
+
+  <div class="toast" id="toast" role="status" aria-live="polite" hidden></div>
+
+  <script src="js/config.js"></script>
+  <script src="js/store.js"></script>
+  <script src="js/admin.js"></script>
+</body>
+</html>

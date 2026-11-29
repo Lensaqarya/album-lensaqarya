@@ -1,0 +1,10 @@
+.DS_Store
+Thumbs.db
+node_modules/
+*.log
+# Backend — rahasia & data runtime (jangan di-commit)
+backend/.env
+backend/data/
+backend/uploads/*
+!backend/uploads/.gitkeep
+backend/backups/
