@@ -13,35 +13,6 @@
   <link rel="stylesheet" href="css/admin.css">
 </head>
 <body>
-  <!-- ============ LOGIN ============ -->
-  <div class="login-wrap" id="loginView">
-    <form class="login-card" id="loginForm" novalidate>
-      <img class="login-card__logo" src="assets/images/logo-lensaqarya-header.png" alt="Album LensaQarya" width="120" height="69">
-      <h1>Admin Album LensaQarya</h1>
-      <p class="login-card__sub">Masuk untuk mengelola produk, harga, pesanan, dan konten website.</p>
-      <div class="demo-warning">
-        <strong>⚠️ Login demo (penyimpanan lokal).</strong>
-        Halaman ini memakai autentikasi sederhana di browser saja, bukan
-        autentikasi server yang aman. Jangan dipakai untuk data sensitif.
-        Perubahan hanya tersimpan di browser ini. Lihat README untuk
-        rencana upgrade ke backend.
-      </div>
-      <label class="field">
-        <span>Username</span>
-        <input type="text" id="loginUser" autocomplete="username" placeholder="admin" required>
-      </label>
-      <label class="field">
-        <span>Password</span>
-        <input type="password" id="loginPass" autocomplete="current-password" placeholder="••••••••••" required>
-      </label>
-      <p class="login-error" id="loginError" hidden>Username atau password salah. Coba lagi.</p>
-      <button type="submit" class="btn btn--primary btn--block">Masuk Dashboard</button>
-      <p class="login-hint">Kredensial demo bawaan — <strong>admin</strong> / <strong>lensaqarya123</strong>.
-        Ubah segera di menu Pengaturan Admin setelah masuk.</p>
-      <p class="login-back"><a href="index.html">← Kembali ke website</a></p>
-    </form>
-  </div>
-
   <!-- ============ APLIKASI ADMIN ============ -->
   <div class="admin" id="adminApp" hidden>
     <button class="sidebar-toggle" id="sidebarToggle" type="button" aria-label="Buka menu admin" aria-expanded="false">☰ Menu</button>
@@ -198,7 +169,7 @@
       <!-- PENGATURAN ADMIN -->
       <section class="panel" id="section-pengaturan" hidden>
         <h1>Pengaturan Admin</h1>
-        <p class="panel__sub">Kelola akun admin dan cadangan data. Ingat: ini penyimpanan lokal demo — password tersimpan di localStorage browser dan bukan keamanan server.</p>
+        <p class="panel__sub">Kelola akun admin dan cadangan data.</p>
         <div class="grid-2">
           <div class="card">
             <h2>Ubah Username &amp; Password</h2>
@@ -213,6 +184,13 @@
               <button type="button" class="btn btn--outline" id="dbBackupBtn">⬇ Backup Database (.db)</button>
               <label class="btn btn--outline" for="importFile">⬆ Pulihkan dari Backup</label>
               <input type="file" id="importFile" accept="application/json" hidden>
+            </div>
+            <hr>
+            <h2>Backup Cloud Otomatis</h2>
+            <p>Database dan foto upload disalin otomatis ke repo GitHub private setiap ada perubahan (60 detik setelah perubahan terakhir) dan tiap 6 jam. Bila container server restart, backup terakhir dipulihkan otomatis.</p>
+            <p>Status backup terakhir: <strong id="cloudBackupStatus">Memeriksa…</strong></p>
+            <div class="btn-row">
+              <button type="button" class="btn btn--primary" id="cloudBackupBtn">☁️ Backup Cloud Sekarang</button>
             </div>
             <hr>
             <h2>Reset ke Data Bawaan</h2>

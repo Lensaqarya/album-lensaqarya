@@ -60,7 +60,7 @@ Ganti `NAMA-USER` dengan username GitHub Bro Nazar.
 
 ## Langkah 4 — Cek halaman admin
 
-1. Buka `https://NAMA-USER.github.io/album-lensaqarya/admin.html`
+1. Buka `https://NAMA-USER.github.io/album-lensaqarya/login.html`
    (atau klik tautan kecil "Admin" di footer website).
 2. Login demo: username `admin`, password `lensaqarya123`.
 3. **Segera ganti password** di menu Pengaturan Admin setelah masuk pertama kali.

@@ -1,0 +1,45 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Login Admin — Album LensaQarya</title>
+  <meta name="description" content="Masuk ke dashboard admin Album LensaQarya.">
+  <meta name="robots" content="noindex, nofollow">
+  <link rel="icon" type="image/x-icon" href="assets/icons/favicon.ico">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@500;600;700;800&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="css/admin.css">
+</head>
+<body>
+  <div class="login-wrap">
+    <form class="login-card" id="loginForm" novalidate>
+      <img class="login-card__logo" src="assets/images/logo-lensaqarya-header.png" alt="Album LensaQarya" width="120" height="69">
+      <h1>Admin Album LensaQarya</h1>
+      <p class="login-card__sub">Masuk untuk mengelola produk, harga, pesanan, dan konten website.</p>
+      <div class="demo-warning" id="loginNotice">
+        <strong>Login server.</strong>
+        Kredensial diperiksa oleh backend dan sesi berlaku 8 jam.
+        Username sensitif huruf besar-kecil — tulis <strong>admin</strong> huruf kecil semua.
+      </div>
+      <label class="field">
+        <span>Username</span>
+        <input type="text" id="loginUser" autocomplete="username" placeholder="admin" required>
+      </label>
+      <label class="field">
+        <span>Password</span>
+        <input type="password" id="loginPass" autocomplete="current-password" placeholder="••••••••••" required>
+      </label>
+      <p class="login-error" id="loginError" hidden>Username atau password salah. Coba lagi.</p>
+      <button type="submit" class="btn btn--primary btn--block">Masuk Dashboard</button>
+      <p class="login-hint">Lupa password? Tidak ada fitur lupa password — hubungi pengembang untuk reset manual.</p>
+      <p class="login-back"><a href="index.html">← Kembali ke website</a></p>
+    </form>
+  </div>
+
+  <script src="js/config.js"></script>
+  <script src="js/store.js"></script>
+  <script src="js/login.js"></script>
+</body>
+</html>

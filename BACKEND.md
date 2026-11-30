@@ -112,6 +112,12 @@ reset password tanpa email berisiko disalahgunakan.)
 - Manual: `npm run backup` di folder backend (salin `.db` ke `backups/`).
 - Dari dashboard: Pengaturan Admin → **Backup Database (.db)**.
 - Otomatis harian: cron `0 2 * * * cd /path/ke/backend && npm run backup`.
+- **Backup cloud otomatis (SnapDeploy):** database + upload disalin ke repo
+  GitHub private `Lensaqarya/album-lensaqarya-backup` — 60 detik setelah
+  perubahan admin, berkala tiap 6 jam, atau tombol ☁️ Backup Cloud Sekarang
+  di dashboard. Saat server start, backup terakhir dipulihkan otomatis bila
+  database lokal hilang/kosong. Konfigurasi: env var `GITHUB_BACKUP_TOKEN`,
+  `GITHUB_BACKUP_REPO`, `GITHUB_BACKUP_BRANCH` (lihat `backend/.env.example`).
 - Restore: hentikan server → ganti `data/lensaqarya.db` dengan file backup →
   jalankan server lagi. Simpan salinan backup di luar server (Google Drive).
 

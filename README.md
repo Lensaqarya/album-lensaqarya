@@ -32,7 +32,7 @@ heading/tombol, Inter untuk body).
 ```
 website-photobook/
 ├── index.html
-├── admin.html           # login + dashboard admin (mode demo lokal)
+├── login.html           # halaman login admin (terpisah dari dashboard)
 ├── css/
 │   ├── style.css        # gaya utama (variabel warna & tipografi)
 │   ├── responsive.css   # breakpoint 1024 / 860 / 640 / 420 / 360px
