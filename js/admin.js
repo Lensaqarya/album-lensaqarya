@@ -1,11 +1,12 @@
 /* ============================================================
    admin.js — Dashboard Admin Album LensaQarya
    ------------------------------------------------------------
-   DEMO LOKAL: semua data tersimpan di localStorage browser
-   ini (via js/store.js). Bukan backend/database server.
-   Login hanya gerbang di sisi klien, bukan keamanan server.
-   Pesanan WhatsApp TIDAK otomatis masuk — admin mencatatnya
-   manual di menu Pesanan.
+   Halaman ini HANYA dashboard (admin.html). Login ada di halaman
+   terpisah login.html (js/login.js); halaman ini mengarahkan ke
+   sana bila belum login. Data lewat js/store.js: mode server
+   (API backend) bila js/config.js berisi ALQ_API_URL, kalau
+   tidak mode demo lokal (localStorage). Pesanan WhatsApp TIDAK
+   otomatis masuk — admin mencatatnya manual di menu Pesanan.
    ============================================================ */
 (function () {
   "use strict";
@@ -74,12 +75,10 @@
     return '<span class="badge ' + cls + '">' + esc(st) + "</span>";
   }
 
-  /* ---------- Login / sesi ---------- */
-  var loginView = $("#loginView"), adminApp = $("#adminApp");
-  var loginForm = $("#loginForm"), loginError = $("#loginError");
+  /* ---------- Sesi (login ada di login.html) ---------- */
+  var adminApp = $("#adminApp");
 
   function showApp() {
-    loginView.hidden = true;
     adminApp.hidden = false;
     var user = S.get().admin.username;
     $("#adminUserLabel").textContent = user;
@@ -88,25 +87,10 @@
     $$(".sidebar__brand img").forEach(function (img) { img.src = logo; });
     renderAll();
   }
-  function showLogin() {
-    adminApp.hidden = true;
-    loginView.hidden = false;
-  }
+  function goLogin() { window.location.replace("login.html"); }
 
-  loginForm.addEventListener("submit", function (e) {
-    e.preventDefault();
-    var u = $("#loginUser").value, p = $("#loginPass").value;
-    // S.login mengembalikan Promise<boolean> di mode API, boolean di mode lokal.
-    var r = S.login(u, p);
-    function done(ok) {
-      if (ok) { loginError.hidden = true; showApp(); toast("Selamat datang, " + S.get().admin.username + "!"); }
-      else { loginError.hidden = false; $("#loginPass").select(); }
-    }
-    if (r && typeof r.then === "function") r.then(done);
-    else done(r);
-  });
   $("#logoutBtn").addEventListener("click", function () {
-    S.logout(); showLogin(); toast("Kamu sudah keluar.");
+    S.logout(); goLogin();
   });
 
   /* ---------- Navigasi sidebar ---------- */
@@ -820,6 +804,33 @@
       toast("Backup database (.db) diunduh.");
     }, function () { toast("Backup database gagal. Pastikan kamu masih login."); });
   });
+  /* ---------- Backup cloud otomatis ---------- */
+  function fmtBackupTime(iso) {
+    if (!iso) return "—";
+    var d = new Date(iso);
+    return isNaN(d) ? iso : d.toLocaleString("id-ID", { day: "numeric", month: "short", year: "numeric", hour: "2-digit", minute: "2-digit" });
+  }
+  function refreshCloudBackupStatus() {
+    var el = $("#cloudBackupStatus");
+    if (!el) return;
+    if (!S.isApiMode || !S.isApiMode() || !S.cloudBackupStatus) { el.textContent = "Tidak aktif di mode demo (butuh backend)."; return; }
+    S.cloudBackupStatus().then(function (st) {
+      if (!st || !st.configured) { el.textContent = "Belum dikonfigurasi di server."; return; }
+      if (st.ok) el.textContent = "OK — " + fmtBackupTime(st.updatedAt) + " (" + (st.files ? st.files.length : 0) + " file)";
+      else el.textContent = "Terakhir berhasil " + fmtBackupTime(st.updatedAt) + " — backup terakhir gagal: " + (st.error || "tidak diketahui");
+    }, function () { el.textContent = "Tidak bisa memeriksa status."; });
+  }
+  var cloudBackupBtn = $("#cloudBackupBtn");
+  if (cloudBackupBtn) cloudBackupBtn.addEventListener("click", function () {
+    if (!S.isApiMode || !S.isApiMode() || !S.cloudBackupNow) { toast("Backup cloud hanya tersedia bila backend (mode API) aktif."); return; }
+    toast("Membackup ke cloud…");
+    S.cloudBackupNow().then(function (r) {
+      if (r && r.ok) { toast("Backup cloud berhasil (" + (r.files ? r.files.length : 0) + " file)."); }
+      else { toast((r && r.error) || "Backup cloud gagal."); }
+      refreshCloudBackupStatus();
+    }, function (err) { toast((err && err.message) || "Backup cloud gagal."); refreshCloudBackupStatus(); });
+  });
+  refreshCloudBackupStatus();
   $("#importFile").addEventListener("change", function (e) {
     var file = e.target.files[0];
     if (!file) return;
@@ -869,7 +880,7 @@
         "Pesanan dari WhatsApp <u>tidak otomatis masuk</u> — catat manual di menu Pesanan. " +
         "Login memakai JWT; password tersimpan sebagai hash bcrypt di server.";
     }
-    S.verifySession().then(function (ok) { if (ok) showApp(); else showLogin(); });
+    S.verifySession().then(function (ok) { if (ok) showApp(); else goLogin(); });
   } else if (S.isLoggedIn()) showApp();
-  else showLogin();
+  else goLogin();
 })();

@@ -553,6 +553,19 @@
     });
   }
 
+  /* Backup cloud: picu backup database + upload ke repo GitHub private.
+     Mengembalikan Promise<object> status dari server. Mode lokal: null. */
+  function cloudBackupNow() {
+    if (!isApiMode() || !getToken()) return Promise.resolve(null);
+    return apiFetch("/api/admin/backup-now", { method: "POST" });
+  }
+
+  /* Status backup cloud terakhir dari server. Mode lokal: null. */
+  function cloudBackupStatus() {
+    if (!isApiMode() || !getToken()) return Promise.resolve(null);
+    return apiFetch("/api/admin/backup-status", { method: "GET" });
+  }
+
   /* ---------- Util ---------- */
   function formatRupiah(n) {
     n = Number(n) || 0;
@@ -574,6 +587,7 @@
     login: login, isLoggedIn: isLoggedIn, logout: logout,
     changePassword: changePassword, verifySession: verifySession,
     uploadFile: uploadFile, downloadDbBackup: downloadDbBackup,
+    cloudBackupNow: cloudBackupNow, cloudBackupStatus: cloudBackupStatus,
     refresh: refresh, isApiMode: isApiMode, apiUrl: API_URL,
     formatRupiah: formatRupiah, esc: esc
   };
