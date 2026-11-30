@@ -13,11 +13,25 @@ const multer = require("multer");
 const rateLimit = require("express-rate-limit");
 const db = require("../db");
 const auth = require("../auth");
+const backup = require("../githubBackup");
 const v = require("../validate");
 
 const router = express.Router();
 const UPLOAD_DIR = process.env.UPLOAD_DIR || path.join(__dirname, "..", "..", "uploads");
 fs.mkdirSync(UPLOAD_DIR, { recursive: true });
+
+/* ---------- Backup cloud otomatis ----------
+   Setiap perubahan admin yang sukses (POST/PUT/DELETE/PATCH) menjadwalkan
+   backup ke repo GitHub private (debounce 60 detik, lihat githubBackup.js).
+   Endpoint /admin/backup-* dikecualikan agar tidak memicu backup berulang. */
+router.use((req, res, next) => {
+  const isWrite = ["POST", "PUT", "DELETE", "PATCH"].includes(req.method);
+  const isBackupEndpoint = req.path.startsWith("/admin/backup");
+  if (isWrite && !isBackupEndpoint) {
+    res.on("finish", () => { if (res.statusCode < 400) backup.scheduleBackup(); });
+  }
+  next();
+});
 
 /* ---------- Rate limit login: maks 10 percobaan / 15 menit / IP ---------- */
 const loginLimiter = rateLimit({
@@ -376,6 +390,30 @@ router.get("/admin/backup", auth.requireAuth, (req, res) => {
   const file = db.DB_PATH;
   if (!fs.existsSync(file)) return res.status(500).json({ error: "File database tidak ditemukan." });
   res.download(file, "lensaqarya-backup-" + new Date().toISOString().slice(0, 10) + ".db");
+});
+
+/* Backup cloud manual: salin DB + upload ke repo GitHub private sekarang. */
+router.post("/admin/backup-now", auth.requireAuth, async (req, res) => {
+  try {
+    const result = await backup.runBackup("manual dari dashboard");
+    if (!result.ok) {
+      if (!result.configured) return res.status(503).json({ error: "Backup cloud belum dikonfigurasi di server." });
+      return res.status(502).json({ error: "Backup cloud gagal: " + (result.error || "tidak diketahui") });
+    }
+    res.json({ ok: true, updatedAt: result.updatedAt, files: result.files });
+  } catch (e) {
+    if (!backup.isConfigured()) return res.status(503).json({ error: "Backup cloud belum dikonfigurasi di server." });
+    res.status(502).json({ error: "Backup cloud gagal: " + e.message });
+  }
+});
+
+/* Status backup cloud terakhir (dari status lokal / backup-meta.json di GitHub). */
+router.get("/admin/backup-status", auth.requireAuth, async (req, res) => {
+  try {
+    res.json(await backup.getStatus());
+  } catch (e) {
+    res.status(502).json({ error: "Tidak bisa memeriksa status backup: " + e.message });
+  }
 });
 
 module.exports = router;
