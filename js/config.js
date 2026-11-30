@@ -6,4 +6,4 @@
    Kosongkan ("") untuk memakai mode lokal (localStorage) saja.
    File ini dimuat SEBELUM js/store.js di index.html & admin.html.
    ============================================================ */
-window.ALQ_API_URL = "";
+window.ALQ_API_URL = "https://album-lensaqarya-backend-cb856.containers.snapdeploy.app";
