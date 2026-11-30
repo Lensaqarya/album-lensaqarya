@@ -16,6 +16,7 @@ const fs = require("fs");
 
 const db = require("./src/db");
 const auth = require("./src/auth");
+const backup = require("./src/githubBackup");
 const publicRoutes = require("./src/routes/public");
 const adminRoutes = require("./src/routes/admin");
 
@@ -42,10 +43,33 @@ app.use(cors({
   credentials: true
 }));
 
-/* ---------- Database + seed otomatis (sinkron, sebelum listen) ---------- */
-db.open();
-const seedHash = require("bcryptjs").hashSync(process.env.ADMIN_PASS || "lensaqarya123", 10);
-db.seedIfEmpty(process.env.ADMIN_USER || "admin", seedHash);
+/* ---------- Database: pulihkan dari backup cloud bila perlu, lalu seed ---------- */
+async function start() {
+  try {
+    const r = await backup.restoreIfNeeded();
+    if (r.restored) console.log("[backup] " + r.reason);
+  } catch (e) {
+    console.error("[backup] Restore gagal, lanjut dengan database baru:", e.message);
+  }
+  db.open();
+  const seedHash = require("bcryptjs").hashSync(process.env.ADMIN_PASS || "lensaqarya123", 10);
+  db.seedIfEmpty(process.env.ADMIN_USER || "admin", seedHash);
+
+  /* ---------- Backup cloud berkala tiap 6 jam selama container hidup ---------- */
+  if (backup.isConfigured()) {
+    const t = setInterval(() => { backup.runBackup("berkala 6 jam").catch(() => {}); }, backup.BACKUP_INTERVAL_MS);
+    if (t.unref) t.unref();
+  } else {
+    console.log("[backup] Backup cloud tidak aktif — isi GITHUB_BACKUP_TOKEN dan GITHUB_BACKUP_REPO untuk mengaktifkannya.");
+  }
+
+  app.listen(PORT, () => {
+    console.log("Album LensaQarya backend jalan di http://localhost:" + PORT);
+    console.log("API publik : GET  /api/products  /api/settings  /api/content  /api/public");
+    console.log("API admin  : POST /api/auth/login  (lalu endpoint /api/admin/* dengan JWT)");
+  });
+}
+start();
 
 /* ---------- File upload statis ---------- */
 fs.mkdirSync(UPLOAD_DIR, { recursive: true });
@@ -67,12 +91,6 @@ app.use((err, req, res, next) => {
   }
   console.error(err);
   res.status(500).json({ error: "Terjadi kesalahan di server." });
-});
-
-app.listen(PORT, () => {
-  console.log("Album LensaQarya backend jalan di http://localhost:" + PORT);
-  console.log("API publik : GET  /api/products  /api/settings  /api/content  /api/public");
-  console.log("API admin  : POST /api/auth/login  (lalu endpoint /api/admin/* dengan JWT)");
 });
 
 module.exports = app;

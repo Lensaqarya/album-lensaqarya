@@ -105,6 +105,8 @@ backend/
 | GET | `/api/admin/reports/summary?month=YYYY-MM` | Laporan harian, bulanan, omzet, produk terlaris |
 | GET | `/api/admin/reports/export.csv` | Unduh laporan pesanan (CSV) |
 | GET | `/api/admin/backup` | Unduh file database (.db) |
+| POST | `/api/admin/backup-now` | Backup cloud manual (DB + upload → repo GitHub private) |
+| GET | `/api/admin/backup-status` | Status backup cloud terakhir |
 
 ## Keamanan
 
@@ -133,6 +135,27 @@ Jadwal yang disarankan (cron, setiap hari 02.00):
 Restore: hentikan server, ganti `data/lensaqarya.db` dengan file backup,
 jalankan server lagi. Backup juga bisa diunduh dari dashboard
 (Pengaturan Admin → Backup Database (.db)).
+
+### Backup cloud otomatis (GitHub, `src/githubBackup.js`)
+
+SnapDeploy tidak punya penyimpanan permanen — database & upload di `/tmp`
+hilang saat container restart/redeploy. Backend menyalin otomatis database
+(`db/lensaqarya.db`), semua file upload (`uploads/…`), dan `backup-meta.json`
+ke repo GitHub **private** `Lensaqarya/album-lensaqarya-backup`:
+
+- **Pemicu:** 60 detik setelah perubahan admin terakhir (debounce),
+  berkala tiap 6 jam selama container hidup, dan tombol
+  **☁️ Backup Cloud Sekarang** di dashboard (Pengaturan Admin).
+- **Restore otomatis:** saat server start, bila file database lokal hilang
+  atau kosong, backup terakhir dari GitHub diunduh dan dipulihkan dulu
+  sebelum seed. Gagal restore tidak menghentikan server.
+- **Konfigurasi:** tiga env var `GITHUB_BACKUP_TOKEN`, `GITHUB_BACKUP_REPO`,
+  `GITHUB_BACKUP_BRANCH` (lihat `.env.example`). Token = fine-grained PAT,
+  Repository access hanya repo backup, permission Contents: Read and write.
+  Tanpa ketiganya, backup cloud nonaktif (server jalan normal).
+- Status terakhir: dashboard (Pengaturan Admin → Backup Cloud Otomatis),
+  endpoint `GET /api/admin/backup-status`, atau file `backup-meta.json`
+  di repo backup.
 
 ## Catatan penting
 
